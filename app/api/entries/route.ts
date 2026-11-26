@@ -1,3 +1,4 @@
+import type { Prisma } from "@prisma/client";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
@@ -7,9 +8,13 @@ export async function GET(request: NextRequest) {
   const page = Math.max(Number(searchParams.get("page") || 1), 1);
   const limit = Math.max(Number(searchParams.get("limit") || 20), 1);
 
-  const where = {
-    ...(search ? { description: { contains: search } } : {}),
-  };
+  const where: Prisma.GermplasmEntryWhereInput = search ? {
+    OR: [
+      { name: { contains: search, mode: "insensitive" } },
+      { accession: { contains: search, mode: "insensitive" } },
+      { description: { contains: search, mode: "insensitive" } },
+    ],
+  } : {};
 
   const [data, total, typeRows] = await Promise.all([
     prisma.germplasmEntry.findMany({

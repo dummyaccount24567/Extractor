@@ -86,13 +86,14 @@ export function ManageEntriesClient() {
       });
       const result = (await response.json()) as { success?: boolean; error?: string; entry?: Entry };
 
-      if (!response.ok || !result.success || !result.entry) {
+      const entry = result.entry;
+      if (!response.ok || !result.success || !entry) {
         setError(result.error || "Failed to create record.");
         return;
       }
 
       setEntries((current) =>
-        [...current, result.entry].sort((a, b) => a.serialNo - b.serialNo || a.id - b.id),
+        [...current, entry].sort((a, b) => a.serialNo - b.serialNo || a.id - b.id),
       );
       setForm(initialForm);
       setMessage("Record added successfully.");
